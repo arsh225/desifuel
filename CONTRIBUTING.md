@@ -4,7 +4,16 @@ Bug fixes, food data corrections and focused improvements are welcome. For anyth
 
 ## Set up
 
-Follow [Getting started](README.md#getting-started). You do not need any keys or accounts.
+You need [Node.js](https://nodejs.org) 24 with npm. You do not need any keys or accounts.
+
+```bash
+git clone https://github.com/arsh225/desifuel.git
+cd desifuel
+npm ci
+npm start
+```
+
+Press `w` for the web version or `a` for an Android emulator, or scan the QR code with [Expo Go](https://expo.dev/go). To build the native Android app, install Android Studio and JDK 17, then run `npm run android`.
 
 ## Make a change
 

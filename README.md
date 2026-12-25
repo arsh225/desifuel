@@ -13,7 +13,7 @@ It works offline, with no account.
 [![License: MIT](https://img.shields.io/badge/license-MIT-FFBF1F.svg)](LICENSE)
 [![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-14181B.svg)](https://docs.expo.dev/versions/v58.0.0/)
 
-[Preview](#app-preview) · [Features](#features) · [Getting started](#getting-started) · [Usage](#using-the-app) · [Architecture](#architecture) · [Contributing](#contributing)
+[Preview](#app-preview) · [Features](#features) · [Download](#download) · [Usage](#using-the-app) · [Architecture](#architecture) · [Contributing](#contributing)
 
 </div>
 
@@ -129,57 +129,17 @@ docs/screenshots/  Images in this README
 
 The visual rules are in [DESIGN.md](DESIGN.md).
 
-## Getting started
+## Download
 
-### You need
+**[Download DesiFuel for Android (APK, 57 MB)](https://github.com/arsh225/desifuel/releases/download/v1.0.0/DesiFuel-1.0.0.apk)**
 
-- [Node.js](https://nodejs.org) 24, the version used for testing and CI, with npm
-- To run on a phone: [Expo Go](https://expo.dev/go) with SDK 58 support, or a build of your own
-- For local Android builds: Android Studio with the Android SDK, and JDK 17
-- For local iOS builds: a Mac with Xcode
+1. Open the link on your Android phone and download the file.
+2. Open the file. If Android asks, allow your browser to install apps.
+3. Tap **Install**, then open DesiFuel. You do not need an account.
 
-### Install and run
+Needs Android 7 or later on an ARM phone, which covers nearly all of them. All versions are on the [releases page](https://github.com/arsh225/desifuel/releases).
 
-```bash
-git clone https://github.com/arsh225/desifuel.git
-cd desifuel
-npm ci
-npm start
-```
-
-Press `w` for the web version or `a` for an Android emulator, or scan the QR code with your phone.
-
-### Commands
-
-| Command | What it does |
-|---|---|
-| `npm start` | Starts the development server |
-| `npm run web` | Opens the web version |
-| `npm run android` | Builds and runs the native Android app |
-| `npm run ios` | Builds and runs the native iOS app |
-| `npm run typecheck` | Checks types |
-| `npm run lint` | Runs ESLint |
-| `npm test` | Checks how meal descriptions turn into quantities |
-
-### Build for release
-
-**Web:** creates a static site in `dist/`.
-
-```bash
-npx expo export -p web
-```
-
-**Android APK with EAS:** needs a free [Expo account](https://expo.dev/signup).
-
-```bash
-npx eas-cli@latest login
-npx eas-cli@latest init
-npx eas-cli@latest build -p android --profile preview
-```
-
-`app.json` holds the maintainer's EAS project ID. It is an identifier, not a password, but you cannot build with it. In your own fork, delete `extra.eas.projectId` before you run `init`. Choose your own `android.package` name too if you plan to publish.
-
-**iOS:** the project is set up for iOS but has not been tested there. You will need to add an `ios.bundleIdentifier` to `app.json`.
+To run or change the code, see [CONTRIBUTING.md](CONTRIBUTING.md#set-up).
 
 ## Configuration
 
