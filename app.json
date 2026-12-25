@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "DesiFuel",
+    "slug": "desifuel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.desifuel.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFBF1F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFBF1F",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 168
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#FFBF1F",
+          "defaultChannel": "reminders"
+        }
+      ]
+    ],
+    "scheme": "desifuel",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "42504fab-04df-4a7d-938c-37a34bd4cd99"
+      }
+    }
+  }
+}

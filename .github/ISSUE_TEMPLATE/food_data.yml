@@ -1,0 +1,24 @@
+name: Food data correction
+description: A dish is missing, or its serving or nutrition values look wrong
+labels: [food data]
+body:
+  - type: input
+    id: dish
+    attributes:
+      label: Dish
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: What should it be?
+      description: Serving weight in grams, or calories, protein, carbs, fat and fibre per 100 g.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A food composition table, a label, or how you measured it.
+    validations:
+      required: true
