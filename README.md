@@ -209,7 +209,6 @@ DesiFuel is a habit tool, not medical or dietary advice. Talk to a doctor or die
 
 - Some dishes have wrong weights for multi-piece servings. For example, "2 idlis" in the dish list logs 40 g instead of 80 g. **Describe it** counts these correctly.
 - Android may deliver reminders up to an hour late to save battery.
-- "Delete all data" clears the profile and diary but keeps reminder settings.
 - Tested on an Android 15 emulator and in Chrome. Not tested on iOS.
 
 ## Roadmap

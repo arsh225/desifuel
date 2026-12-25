@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Paths } from 'expo-file-system';
 import React, {
   createContext,
   useCallback,
@@ -8,7 +9,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import {
   ActivityLevel,
   DayLog,
@@ -141,6 +142,16 @@ interface Store {
 }
 
 const StoreContext = createContext<Store | null>(null);
+
+/** Everything DesiFuel keeps on the device: profile, diary, workout plan, reminder settings and exported files. */
+async function eraseDevice() {
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.multiRemove(keys.filter((k) => k.startsWith('desifuel.')));
+  if (Platform.OS === 'web') return; // the web export goes to the clipboard, not a file
+  for (const file of Paths.cache.list()) {
+    if (file.name.startsWith('desifuel-progress-')) file.delete();
+  }
+}
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
@@ -306,7 +317,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const resetAll = useCallback(() => {
     setProfile(null);
     setLogs({});
-    AsyncStorage.multiRemove([PROFILE_KEY, LOGS_KEY]).catch(() => {});
+    eraseDevice().catch((e) => console.error('Could not delete all data:', e));
   }, []);
 
   const getDay = useCallback(
