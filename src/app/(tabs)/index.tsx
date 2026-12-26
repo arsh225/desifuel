@@ -24,7 +24,7 @@ import { tipForDay } from '@/data/tips';
 import { greeting, lastNDays, prettyDate, round1, weekdayShort } from '@/format';
 import { useFoodDatabase } from '@/hooks/useFoodDatabase';
 import { Press, Reveal, useProgress, useReducedMotion } from '@/motion';
-import { dateKey, streakOf, totals, useStore } from '@/store';
+import { dateKey, streakOf, totals, useExerciseName, useStore } from '@/store';
 import { colors, fonts, radius, space, type } from '@/theme';
 import { MEALS, mealForNow, MealType } from '@/types';
 
@@ -35,6 +35,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const { profile, logs, getDay, addWater } = useStore();
+  const nameOf = useExerciseName();
   const { database } = useFoodDatabase();
   const today = dateKey();
   const day = getDay(today);
@@ -229,7 +230,7 @@ export default function HomeScreen() {
         <Row
           style={{ paddingVertical: 0 }}
           leading={<Ionicons name="barbell" size={24} color={colors.ink} />}
-          title={day.workouts.length ? day.workouts.map((w) => w.name).join(', ') : 'Log a workout'}
+          title={day.workouts.length ? day.workouts.map((w) => nameOf(w.exerciseId, w.name)).join(', ') : 'Log a workout'}
           subtitle={
             day.workouts.length
               ? `${day.workouts.reduce((s, w) => s + w.minutes, 0)} min today`

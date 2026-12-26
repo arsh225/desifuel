@@ -12,7 +12,7 @@ It replaces "Desi Modern" (cream, Fraunces, terracotta, forest green).
 3. **Ink is selection.** Active chips, switches, tabs and radios are ink.
 4. **Pigments are data only.** protein = palak green, carbs = tadka orange, fat = chukandar beet, water = neel blue, always in that order and always beside a written label. `carbsText` when orange must be text.
 5. **`danger` (mirchi)** is for errors, destructive actions and being over target.
-6. **One family.** Anek Latin at every size, weight does the work. Anek Devanagari (`type.hindi`) only for real Hindi strings. No serif, no mono, no uppercase tracked labels, no eyebrow above headings.
+6. **One family.** Anek Latin at every size, weight does the work. Hindi names use the phone's own Devanagari font. Show one language at a time, never English and Hindi together. No serif, no mono, no uppercase tracked labels, no eyebrow above headings.
 7. **Numbers are the heroes.** Use `type.number*` (tabular). Unit in `type.small` beside the number, never as large as it.
 8. **Do not card everything.** Text, stats and headings can sit straight on steel. Never nest a Card in a Card; use `Divider` and `Row`.
 9. **Copy is plain.** Sentence case, says what happens ("Add to lunch"). No exclamation marks, no emoji, no em dashes.

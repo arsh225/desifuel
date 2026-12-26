@@ -25,7 +25,7 @@ import { bmiLabel, round1 } from '@/format';
 import { remindersSupported, useNotifications } from '@/hooks/useNotifications';
 import { computeTargets, useStore } from '@/store';
 import { colors, fonts, space, type } from '@/theme';
-import { ActivityLevel, DietPref, Goal, Profile, Sex } from '@/types';
+import { ActivityLevel, DietPref, ExerciseLanguage, Goal, Profile, Sex } from '@/types';
 
 interface Option<T> {
   key: T;
@@ -56,6 +56,10 @@ const DIET: Option<DietPref>[] = [
   { key: 'nonveg', title: 'Non-veg', icon: 'restaurant-outline' },
   { key: 'vegan', title: 'Vegan', icon: 'nutrition-outline' },
 ];
+const LANGUAGE: Option<ExerciseLanguage>[] = [
+  { key: 'en', title: 'English', description: 'Running, Cycling, Plank', icon: 'language-outline' },
+  { key: 'hi', title: 'हिन्दी', description: 'दौड़, साइकिलिंग, कोर', icon: 'language-outline' },
+];
 const MEAL_TIMES = [
   { key: 'breakfast', label: 'Breakfast' },
   { key: 'lunch', label: 'Lunch' },
@@ -70,7 +74,7 @@ const titleOf = <T,>(options: Option<T>[], key: T) => options.find((o) => o.key 
 const bmiOf = (kg: number, cm: number) => kg / Math.pow(cm / 100, 2);
 const success = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 
-type SheetName = 'body' | 'goal' | 'activity' | 'diet' | 'reset';
+type SheetName = 'body' | 'goal' | 'activity' | 'diet' | 'language' | 'reset';
 
 export default function ProfileScreen() {
   const { profile, updateProfile, resetAll } = useStore();
@@ -93,6 +97,7 @@ export default function ProfileScreen() {
     );
   };
 
+  const language = profile.exerciseNames ?? 'en';
   const bmi = bmiOf(profile.weightKg, profile.heightCm);
   const chevron = <Ionicons name="chevron-forward" size={18} color={colors.inkMuted} />;
 
@@ -154,6 +159,14 @@ export default function ProfileScreen() {
         />
         <Divider />
         <Row
+          title="Exercise names"
+          subtitle={titleOf(LANGUAGE, language)}
+          accessibilityLabel={`Exercise names, ${titleOf(LANGUAGE, language)}. Change`}
+          trailing={chevron}
+          onPress={() => setSheet('language')}
+        />
+        <Divider />
+        <Row
           title="Body mass index"
           subtitle={bmiLabel(bmi).text}
           trailing={<Text style={type.numberMd}>{bmi.toFixed(1)}</Text>}
@@ -181,7 +194,7 @@ export default function ProfileScreen() {
       </Text>
       <Button label="Delete all data" icon="trash-outline" variant="quiet" onPress={() => setSheet('reset')} />
       <Text style={[type.caption, { textAlign: 'center', marginTop: space[6] }]}>
-        DesiFuel 1.0. Made for Indian kitchens.
+        DesiFuel 1.1. Made for Indian kitchens.
       </Text>
     </>
   );
@@ -245,6 +258,14 @@ export default function ProfileScreen() {
         visible={sheet === 'diet'}
         onClose={close}
         onPick={(diet) => save({ diet }, 'Food preference')}
+      />
+      <ChoiceSheet
+        title="Language for exercise names"
+        options={LANGUAGE}
+        value={language}
+        visible={sheet === 'language'}
+        onClose={close}
+        onPick={(exerciseNames) => save({ exerciseNames }, 'Language')}
       />
       <Confirm
         visible={sheet === 'reset'}

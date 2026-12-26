@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Keyboard, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useAIChat } from '@/hooks/useUnifiedAI';
 import { Reveal, useReducedMotion } from '@/motion';
-import { dateKey } from '@/store';
+import { dateKey, useExerciseName } from '@/store';
 import { colors, radius, space, type } from '@/theme';
 import { DailyWorkout, mealForNow, NutritionEstimate, UnifiedAction, UnifiedResponse, WorkoutPlan } from '@/types';
 import { Katori } from './Thali';
@@ -334,16 +334,17 @@ function NutritionCard({ estimate }: { estimate: NutritionEstimate }) {
 
 function WorkoutCard({ workout }: { workout: DailyWorkout | WorkoutPlan }) {
   const today = 'day' in workout;
+  const nameOf = useExerciseName();
   const rows = today
     ? workout.day.exercises.map((e) => ({
-        title: e.name,
+        title: nameOf(e.exerciseId, e.name),
         subtitle: [`${e.sets} × ${e.reps || `${e.durationMinutes} min`}`, e.rpe ? `RPE ${e.rpe}` : '']
           .filter(Boolean)
           .join(', '),
       }))
     : (workout.weeks[0]?.days ?? []).map((d) => ({
         title: d.name,
-        subtitle: d.exercises.map((e) => e.name).join(', '),
+        subtitle: d.exercises.map((e) => nameOf(e.exerciseId, e.name)).join(', '),
       }));
   return (
     <Card style={{ paddingBottom: 6 }}>

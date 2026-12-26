@@ -23,7 +23,7 @@ import {
 import { burnFor, EXERCISE_CATEGORIES, EXERCISES } from '@/data/exercises';
 import { round1 } from '@/format';
 import { Press, Reveal } from '@/motion';
-import { dateKey, totals, useStore } from '@/store';
+import { dateKey, totals, useExerciseName, useStore } from '@/store';
 import { colors, space, type } from '@/theme';
 import type { Exercise, LoggedWorkout } from '@/types';
 
@@ -43,6 +43,7 @@ export default function ExerciseScreen() {
   const wide = useWide();
   const toast = useToast();
   const { profile, getDay, logWorkout, removeWorkout } = useStore();
+  const nameOf = useExerciseName();
   const today = dateKey();
   const day = getDay(today);
   const burned = totals(day).burned;
@@ -79,13 +80,13 @@ export default function ExerciseScreen() {
     logWorkout(today, selected.id, minutes);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setOpen(false);
-    toast(`${selected.name} logged, ${burn(selected, minutes)} kcal`);
+    toast(`${nameOf(selected.id, selected.name)} logged, ${burn(selected, minutes)} kcal`);
   };
 
   const remove = (w: LoggedWorkout) => {
     removeWorkout(today, w.id);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    toast(`${w.name} removed`);
+    toast(`${nameOf(w.exerciseId, w.name)} removed`);
   };
 
   const summary = (
@@ -117,7 +118,7 @@ export default function ExerciseScreen() {
             <View key={w.id}>
               {i ? <Divider /> : null}
               <Row
-                title={w.name}
+                title={nameOf(w.exerciseId, w.name)}
                 subtitle={`${round1(w.minutes)} min`}
                 trailing={
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: -10 }}>
@@ -125,7 +126,7 @@ export default function ExerciseScreen() {
                       {w.kcalBurned}
                       <Text style={type.small}> kcal</Text>
                     </Text>
-                    <IconButton icon="close" label={`Remove ${w.name}`} tone="bare" onPress={() => remove(w)} />
+                    <IconButton icon="close" label={`Remove ${nameOf(w.exerciseId, w.name)}`} tone="bare" onPress={() => remove(w)} />
                   </View>
                 }
               />
@@ -145,7 +146,7 @@ export default function ExerciseScreen() {
         label="Search workouts"
         hideLabel
         icon="search"
-        placeholder="Yoga, cricket, दौड़"
+        placeholder="Yoga, cricket, running"
         value={query}
         onChangeText={setQuery}
         onClear={() => setQuery('')}
@@ -176,7 +177,7 @@ export default function ExerciseScreen() {
                 {g.items.map((e, i) => (
                   <View key={e.id}>
                     {i ? <Divider /> : null}
-                    <ExerciseRow exercise={e} kcal={burn(e, 30)} onPress={() => pick(e)} />
+                    <ExerciseRow name={nameOf(e.id, e.name)} kcal={burn(e, 30)} onPress={() => pick(e)} />
                   </View>
                 ))}
               </Card>
@@ -220,13 +221,12 @@ export default function ExerciseScreen() {
       <Sheet
         visible={open}
         onClose={() => setOpen(false)}
-        title={selected?.name ?? ''}
+        title={selected ? nameOf(selected.id, selected.name) : ''}
         footer={<Button label={`Log ${minutes} min`} onPress={log} />}
       >
         {selected ? (
           <>
-            <Text style={styles.hindiHero}>{selected.hindi}</Text>
-            <Text style={{ marginTop: space[4], marginBottom: space[5] }}>
+            <Text style={{ marginBottom: space[5] }}>
               <AnimatedNumber value={burn(selected, minutes)} style={type.numberHero} />
               <Text style={type.small}> kcal, estimated</Text>
             </Text>
@@ -250,19 +250,16 @@ export default function ExerciseScreen() {
   );
 }
 
-/** English over Devanagari, burn on the right. */
-function ExerciseRow({ exercise, kcal, onPress }: { exercise: Exercise; kcal: number; onPress: () => void }) {
+/** Name on the left, burn on the right. */
+function ExerciseRow({ name, kcal, onPress }: { name: string; kcal: number; onPress: () => void }) {
   return (
     <Press
       onPress={onPress}
       scaleTo={0.985}
-      accessibilityLabel={`Log ${exercise.name}, about ${kcal} calories in 30 minutes`}
+      accessibilityLabel={`Log ${name}, about ${kcal} calories in 30 minutes`}
       style={styles.row}
     >
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={type.subheading}>{exercise.name}</Text>
-        <Text style={styles.hindi}>{exercise.hindi}</Text>
-      </View>
+      <Text style={[type.subheading, { flex: 1, minWidth: 0 }]}>{name}</Text>
       <Text style={type.numberMd}>
         {kcal}
         <Text style={type.small}> kcal</Text>
@@ -274,10 +271,7 @@ function ExerciseRow({ exercise, kcal, onPress }: { exercise: Exercise; kcal: nu
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', columnGap: 16 },
   chips: { marginTop: space[3], flexGrow: 0 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 80, paddingVertical: 12 },
-  // Devanagari needs the tall line height: matras sit above and below the letters.
-  hindi: { ...type.hindi, fontSize: 21, lineHeight: 32 },
-  hindiHero: { ...type.hindi, fontSize: 44, lineHeight: 64, color: colors.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 60, paddingVertical: 12 },
   quick: {
     flexDirection: 'row',
     flexWrap: 'wrap',

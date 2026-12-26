@@ -381,3 +381,9 @@ export function useStore() {
   if (!ctx) throw new Error('useStore must be used inside StoreProvider');
   return ctx;
 }
+
+/** An exercise's name in the language picked under You. `name` is the English one. */
+export function useExerciseName() {
+  const hindi = useStore().profile?.exerciseNames === 'hi';
+  return (id: string, name: string) => (hindi && findExercise(id)?.hindi) || name;
+}

@@ -1,4 +1,3 @@
-import { AnekDevanagari_600SemiBold } from '@expo-google-fonts/anek-devanagari/600SemiBold';
 import { AnekLatin_400Regular } from '@expo-google-fonts/anek-latin/400Regular';
 import { AnekLatin_500Medium } from '@expo-google-fonts/anek-latin/500Medium';
 import { AnekLatin_600SemiBold } from '@expo-google-fonts/anek-latin/600SemiBold';
@@ -45,7 +44,6 @@ export default function RootLayout() {
     AnekLatin_600SemiBold,
     AnekLatin_700Bold,
     AnekLatin_800ExtraBold,
-    AnekDevanagari_600SemiBold,
   });
 
   // A font failure falls back to system type rather than a blank app.

@@ -3,6 +3,8 @@ export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'ath
 export type Goal = 'lose' | 'maintain' | 'gain';
 export type DietPref = 'veg' | 'eggetarian' | 'nonveg' | 'vegan';
 
+export type ExerciseLanguage = 'en' | 'hi';
+
 export interface Profile {
   name: string;
   sex: Sex;
@@ -18,6 +20,8 @@ export interface Profile {
   fatTarget: number; // g
   waterTargetMl: number;
   favorites?: string[];
+  /** Language for exercise names. English when unset. */
+  exerciseNames?: ExerciseLanguage;
   onboarded: boolean;
 }
 

@@ -51,7 +51,6 @@ export const fonts = {
   semi: 'AnekLatin_600SemiBold',
   bold: 'AnekLatin_700Bold',
   black: 'AnekLatin_800ExtraBold',
-  hindi: 'AnekDevanagari_600SemiBold',
 } as const;
 
 const tnum = { fontVariant: ['tabular-nums' as const] };
@@ -66,7 +65,6 @@ export const type = {
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.inkMuted },
   smallStrong: { fontFamily: fonts.semi, fontSize: 14, lineHeight: 19, color: colors.ink },
   caption: { fontFamily: fonts.medium, fontSize: 12.5, lineHeight: 17, color: colors.inkMuted },
-  hindi: { fontFamily: fonts.hindi, fontSize: 14, lineHeight: 22, color: colors.inkMuted },
   // Numbers: tabular so they do not jitter while counting
   numberHero: { fontFamily: fonts.black, fontSize: 62, lineHeight: 62, letterSpacing: -2, color: colors.ink, ...tnum },
   numberLg: { fontFamily: fonts.black, fontSize: 36, lineHeight: 38, letterSpacing: -0.8, color: colors.ink, ...tnum },

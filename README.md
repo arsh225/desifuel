@@ -131,7 +131,7 @@ The visual rules are in [DESIGN.md](DESIGN.md).
 
 ## Download
 
-**[Download DesiFuel for Android (APK, 57 MB)](https://github.com/arsh225/desifuel/releases/download/v1.0.0/DesiFuel-1.0.0.apk)**
+**[Download DesiFuel for Android (APK, 54 MB)](https://github.com/arsh225/desifuel/releases/download/v1.1.0/DesiFuel-1.1.0.apk)**
 
 1. Open the link on your Android phone and download the file.
 2. Open the file. If Android asks, allow your browser to install apps.

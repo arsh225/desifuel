@@ -6,7 +6,7 @@ import { round1, weekdayShort } from '@/format';
 import { useAIWorkout, useAIWorkoutInput } from '@/hooks/useAIWorkout';
 import { getDefaultConstraints } from '@/lib/ai-workout';
 import { Press, Reveal } from '@/motion';
-import { dateKey, shiftKey, useStore } from '@/store';
+import { dateKey, shiftKey, useExerciseName, useStore } from '@/store';
 import { colors, radius, space, type } from '@/theme';
 import {
   DailyFeedback,
@@ -482,7 +482,9 @@ function PlanView({ plan, onChange, onClear }: { plan: WorkoutPlan; onChange: ()
               <View key={ex.exerciseId}>
                 {n ? <Divider /> : null}
                 <View style={styles.exercise}>
-                  <Names ex={ex} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Name ex={ex} />
+                  </View>
                   <Text style={type.numberMd}>
                     {setsLabel(ex)}
                     <Text style={type.small}> {perSet(ex).unit}</Text>
@@ -501,12 +503,9 @@ function PlanView({ plan, onChange, onClear }: { plan: WorkoutPlan; onChange: ()
   );
 }
 
-const Names = ({ ex }: { ex: PlannedExercise }) => (
-  <View style={{ flex: 1, minWidth: 0 }}>
-    <Text style={type.subheading}>{ex.name}</Text>
-    <Text style={type.hindi}>{ex.hindi}</Text>
-  </View>
-);
+function Name({ ex }: { ex: PlannedExercise }) {
+  return <Text style={[type.subheading, { flexShrink: 1 }]}>{useExerciseName()(ex.exerciseId, ex.name)}</Text>;
+}
 
 /** Today's session. The whole row ticks an exercise off, so it works with tired hands. */
 function Session({
@@ -521,6 +520,7 @@ function Session({
   onToggle: (ex: PlannedExercise) => void;
 }) {
   const { day } = workout;
+  const nameOf = useExerciseName();
   return (
     <>
       <View style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
@@ -541,11 +541,11 @@ function Session({
               scaleTo={0.985}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: done }}
-              accessibilityLabel={`${ex.name}, ${ex.sets} sets${per.value ? ` of ${per.value} ${per.unit}` : ''}`}
+              accessibilityLabel={`${nameOf(ex.exerciseId, ex.name)}, ${ex.sets} sets${per.value ? ` of ${per.value} ${per.unit}` : ''}`}
               style={[styles.exercise, { paddingVertical: 16 }]}
             >
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Names ex={ex} />
+                <Name ex={ex} />
                 <Text style={[type.numberLg, { marginTop: 6 }, done && { color: colors.inkSubtle }]}>
                   {setsLabel(ex)}
                   <Text style={type.small}> {per.unit}</Text>
