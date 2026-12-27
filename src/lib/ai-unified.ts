@@ -12,60 +12,22 @@ import {
   DailyWorkout, 
   NutritionEstimate,
   UnifiedQueryType,
-  UnifiedQuery,
   UnifiedResponse,
   UnifiedAction,
   UnifiedContext,
 } from '@/types';
-import { estimateNutrition, NutritionParser } from '@/lib/ai-nutrition';
+import { estimateNutrition, MEAL_TIME, swapFood } from '@/lib/ai-nutrition';
 import { getTodaysWorkout, generateWorkoutPlan, WorkoutGenerationOptions } from '@/lib/ai-workout';
 
 // ============================================================================
-// QUERY CLASSIFICATION
+// WHAT IS BEING ASKED
 // ============================================================================
 
-const NUTRITION_KEYWORDS = [
-  'eat', 'ate', 'food', 'meal', 'calorie', 'protein', 'carb', 'fat', 'macro',
-  'nutrition', 'hungry', 'recipe', 'cook', 'ingredients', 'dish', 'thali',
-  'breakfast', 'lunch', 'dinner', 'snack', 'diet', 'vegan', 'vegetarian',
-  'aloo', 'paratha', 'roti', 'dal', 'rice', 'chicken', 'paneer', 'biryani',
-  'dosa', 'idli', 'poha', 'upma', 'chapati', 'sabzi', 'curry', 'raita',
-  'katori', 'chammach', 'glass', 'cup', 'bowl', 'plate', 'serving',
-];
-
-const WORKOUT_KEYWORDS = [
-  'workout', 'exercise', 'train', 'training', 'gym', 'run', 'running',
-  'walk', 'walking', 'yoga', 'strength', 'cardio', 'hiit', 'lift',
-  'weight', 'muscle', 'burn', 'calories burned', 'sweat', 'fit',
-  'plan', 'schedule', 'routine', 'program', 'squat', 'pushup',
-  'push up', 'pullup', 'pull up', 'deadlift', 'bench', 'plank',
-  'surya namaskar', 'pranayama', 'stretch', 'mobility',
-];
-
-function classifyQuery(text: string): UnifiedQuery {
-  const lower = text.toLowerCase();
-  
-  let nutritionScore = 0;
-  let workoutScore = 0;
-  
-  for (const kw of NUTRITION_KEYWORDS) {
-    if (lower.includes(kw)) nutritionScore += kw.length;
-  }
-  for (const kw of WORKOUT_KEYWORDS) {
-    if (lower.includes(kw)) workoutScore += kw.length;
-  }
-  
-  if (nutritionScore > workoutScore * 1.5) {
-    return { text, type: 'nutrition', confidence: Math.min(0.9, nutritionScore / 100) };
-  }
-  if (workoutScore > nutritionScore * 1.5) {
-    return { text, type: 'workout', confidence: Math.min(0.9, workoutScore / 100) };
-  }
-  if (nutritionScore > 0 && workoutScore > 0) {
-    return { text, type: 'combined', confidence: Math.min(0.8, (nutritionScore + workoutScore) / 150) };
-  }
-  return { text, type: 'general', confidence: 0.3 };
-}
+// Whole words only: "planet" is not a plan, and "burnt garlic rice" is not exercise
+const WORKOUT =
+  /\b(work ?outs?|exercis(e|es|ing)|train(ing)?|gym|run(ning)?|jog(ging)?|walk(ing)?|yoga|strength|cardio|hiit|lift(ing)?|muscles?|burn(ed|s)?|sweat|routine|program|schedule|(?<!\b(diet|meal|food|eating) )plan|squats?|push[- ]?ups?|pull[- ]?ups?|deadlifts?|bench|planks?|surya namaskar|pranayama|stretch(es|ing)?|mobility)\b/i;
+const PROGRESS = /\b(progress|summary|stats|streak|goals?|targets?|on track|weight|water|so far|left|remaining|how am i)\b/i;
+const NUTRITION = /\b(calories?|kcal|protein|carbs?|fats?|fib(er|re)|macros?|nutrition|eat(en|ing)?|ate|food|meals?|hungry)\b/i;
 
 // ============================================================================
 // UNIFIED AI ASSISTANT CLASS
@@ -73,35 +35,31 @@ function classifyQuery(text: string): UnifiedQuery {
 
 export class UnifiedAIAssistant {
   private context: UnifiedContext;
-  private nutritionParser: NutritionParser | null = null;
 
   constructor(context: UnifiedContext) {
     this.context = context;
-    if (context.foodDatabase) {
-      this.nutritionParser = new NutritionParser({
-        database: context.foodDatabase,
-        userDiet: context.profile?.diet === 'eggetarian' ? 'egg' : (context.profile?.diet ?? 'veg'),
-      });
-    }
   }
 
-  async processQuery(queryText: string): Promise<UnifiedResponse> {
-    const query = classifyQuery(queryText);
-    
-    switch (query.type) {
-      case 'nutrition':
-        return this.handleNutritionQuery(queryText);
-      case 'workout':
-        return this.handleWorkoutQuery(queryText);
-      case 'combined':
-        return this.handleCombinedQuery(queryText);
-      default:
-        return this.handleGeneralQuery(queryText);
-    }
+  /** A food we can count decides it. Words like "protein" or "burn" only matter when no food was named. */
+  async processQuery(text: string): Promise<UnifiedResponse> {
+    const { foodDatabase } = this.context;
+    const estimate = foodDatabase && (await estimateNutrition(text, foodDatabase));
+    const asksWorkout = WORKOUT.test(text.replace(MEAL_TIME, ' '));
+
+    if (estimate?.kcal) return asksWorkout ? this.handleCombinedQuery(text, estimate) : this.handleNutritionQuery(text, estimate);
+    if (asksWorkout) return this.handleWorkoutQuery(text);
+    if (PROGRESS.test(text)) return this.todaysSummary();
+
+    const asksNutrition = NUTRITION.test(text);
+    // A drink without calories, or a food that is not in the list
+    const isFood = estimate?.ingredientBreakdown.length || estimate?.notFound.some((f) => asksNutrition || f.closest.length);
+    if (isFood || (asksNutrition && !estimate)) return this.handleNutritionQuery(text, estimate);
+    // "How much protein today?" names no food
+    return asksNutrition ? this.todaysSummary() : this.help();
   }
 
-  private async handleNutritionQuery(text: string): Promise<UnifiedResponse> {
-    if (!this.nutritionParser || !this.context.foodDatabase) {
+  private async handleNutritionQuery(text: string, estimate: NutritionEstimate | null): Promise<UnifiedResponse> {
+    if (!estimate) {
       return {
         type: 'nutrition',
         text: "I need the food database to analyze nutrition. Please make sure you've completed onboarding.",
@@ -109,26 +67,32 @@ export class UnifiedAIAssistant {
       };
     }
 
-    const estimate = await estimateNutrition(text, this.context.foodDatabase, 
-      this.context.profile?.diet === 'eggetarian' ? 'egg' : (this.context.profile?.diet ?? 'veg'));
-
+    // The same question again, with a dish we do have
+    const closest = [...new Set(estimate.notFound.flatMap((f) => f.closest.map((dish) => swapFood(text, f.name, dish))))];
     if (!estimate.ingredientBreakdown.length) {
+      const missing = estimate.notFound.map((f) => `"${f.name}"`).join(' and ');
+      const many = estimate.notFound.length > 1;
       return {
         type: 'nutrition',
-        text: 'Which food do you mean? Name it with an amount, such as "2 roti" or "100 g paneer".',
+        text: `${missing} ${many ? 'are' : 'is'} not in the dish list, so I can't count ${many ? 'them' : 'it'}. ${
+          closest.length ? 'These are the closest dishes:' : 'Try another name for it, or list what is in it, such as "2 roti and 100 g paneer".'
+        }`,
+        actions: [{ type: 'log_food', label: 'Browse dishes' }],
+        followUpQuestions: closest,
       };
     }
 
-    const proteinGap = (this.context.profile?.proteinTarget ?? 0) - this.context.todaysNutrition.protein;
-    const calGap = (this.context.profile?.calorieTarget ?? 0) - this.context.todaysNutrition.kcal;
+    const { profile, todaysNutrition } = this.context;
+    const proteinGap = (profile?.proteinTarget ?? 0) - todaysNutrition.protein;
+    const over = profile ? todaysNutrition.kcal + estimate.kcal - profile.calorieTarget : 0;
 
     let responseText = this.formatNutritionResponse(estimate);
     
     if (proteinGap > 10) {
       responseText += `\n\n💡 You have ${Math.round(proteinGap)}g protein left today. This meal adds ${Math.round(estimate.protein)}g.`;
     }
-    if (calGap < 0) {
-      responseText += `\n⚠️ This would put you ${Math.abs(Math.round(calGap))} kcal over your target.`;
+    if (over > 0) {
+      responseText += `\n⚠️ This would put you ${Math.round(over)} kcal over your target.`;
     }
 
     return {
@@ -139,14 +103,13 @@ export class UnifiedAIAssistant {
         { type: 'log_food', label: 'Log This Meal', payload: { estimate, text } },
         { type: 'view_diary', label: 'View Diary' },
       ],
+      followUpQuestions: closest,
     };
   }
 
   private async handleWorkoutQuery(text: string): Promise<UnifiedResponse> {
-    const lower = text.toLowerCase();
-    
     // Check if asking about today's workout
-    if (lower.includes('today') || lower.includes('now') || lower.includes('current')) {
+    if (/\b(todays?|now|current)\b/i.test(text)) {
       if (this.context.todaysWorkout) {
         return this.formatTodaysWorkout(this.context.todaysWorkout);
       } else if (this.context.currentPlan) {
@@ -168,7 +131,7 @@ export class UnifiedAIAssistant {
     }
 
     // Check if asking to generate a plan
-    if (lower.includes('create') || lower.includes('generate') || lower.includes('make') || lower.includes('plan')) {
+    if (/\b(create|generate|make|plan)\b/i.test(text)) {
       if (!this.context.profile) {
         return {
           type: 'workout',
@@ -231,10 +194,10 @@ export class UnifiedAIAssistant {
     };
   }
 
-  private async handleCombinedQuery(text: string): Promise<UnifiedResponse> {
+  private async handleCombinedQuery(text: string, estimate: NutritionEstimate): Promise<UnifiedResponse> {
     // Both nutrition and workout mentioned
     const [nutritionResult, workoutResult] = await Promise.all([
-      this.handleNutritionQuery(text),
+      this.handleNutritionQuery(text, estimate),
       this.handleWorkoutQuery(text),
     ]);
 
@@ -250,31 +213,27 @@ export class UnifiedAIAssistant {
     };
   }
 
-  private async handleGeneralQuery(text: string): Promise<UnifiedResponse> {
-    const lower = text.toLowerCase();
-    
-    // Progress/summary queries
-    if (lower.includes('progress') || lower.includes('summary') || lower.includes('how am i') || lower.includes('stats')) {
-      const { kcal, protein, carbs, fat, waterMl } = this.context.todaysNutrition;
-      const target = this.context.profile?.calorieTarget ?? 0;
-      const pTarget = this.context.profile?.proteinTarget ?? 0;
-      
-      return {
-        type: 'general',
-        text: `**Today's Summary**\n• Calories: ${kcal}/${target} (${Math.round(kcal/target*100)}%)\n• Protein: ${protein}g/${pTarget}g (${Math.round(protein/pTarget*100)}%)\n• Carbs: ${carbs}g • Fat: ${fat}g\n• Water: ${waterMl}ml`,
-        actions: [
-          { type: 'view_progress', label: 'View Progress' },
-          { type: 'view_diary', label: 'View Diary' },
-        ],
-        followUpQuestions: [
-          'Am I on track this week?',
-          'Show my weight trend',
-          'How many workouts this week?',
-        ],
-      };
-    }
+  private todaysSummary(): UnifiedResponse {
+    const { kcal, protein, carbs, fat, waterMl } = this.context.todaysNutrition;
+    const target = this.context.profile?.calorieTarget ?? 0;
+    const pTarget = this.context.profile?.proteinTarget ?? 0;
 
-    // Default helpful response
+    return {
+      type: 'general',
+      text: `**Today's Summary**\n• Calories: ${kcal}/${target} (${Math.round(kcal/target*100)}%)\n• Protein: ${protein}g/${pTarget}g (${Math.round(protein/pTarget*100)}%)\n• Carbs: ${carbs}g • Fat: ${fat}g\n• Water: ${waterMl}ml`,
+      actions: [
+        { type: 'view_progress', label: 'View Progress' },
+        { type: 'view_diary', label: 'View Diary' },
+      ],
+      followUpQuestions: [
+        'Am I on track this week?',
+        'Show my weight trend',
+        'How many workouts this week?',
+      ],
+    };
+  }
+
+  private help(): UnifiedResponse {
     return {
       type: 'general',
       text: "I'm your DesiFuel AI assistant. I can help with:\n\n🍽️ **Nutrition**: \"2 aloo paratha with dahi\" → instant macros\n💪 **Workouts**: Create plans, log exercises, track progress\n📊 **Progress**: Daily/weekly summaries, streaks, trends\n\nWhat would you like to do?",

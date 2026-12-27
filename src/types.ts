@@ -87,6 +87,8 @@ export interface ServingVariant {
 export interface FoodItem {
   id: string;
   name: string;
+  /** Other names people type for it, e.g. 'ghee roti' for "Roti with ghee". Spellings and translations of single words live in ai-nutrition.ts. */
+  aliases?: string[];
   category: string;
   diet: 'veg' | 'egg' | 'nonveg' | 'vegan';
   // Per 100g (cooked unless noted)
@@ -105,14 +107,14 @@ export interface FoodItem {
   servingLabel: string;
   servingGrams: number;
   // Data provenance
-  source?: string;         // e.g., 'IFCT 2017', 'USDA', 'NIN', 'measured'
+  source?: string;         // e.g., 'IFCT 2017', 'USDA', 'NIN', 'measured', 'USDA, home recipe' or 'USDA and NIN, home recipe' (worked out from a recipe)
   sourceUrl?: string;
   // Cooking method note
   prepNote?: string;       // e.g., 'cooked with 1 tsp oil', 'raw weight'
   // Regional tags
   regions?: string[];      // e.g., ['North', 'South', 'Gujarati', 'Bengali']
   // Tags for search/filtering
-  tags?: string[];         // e.g., ['high-protein', 'low-carb', 'breakfast', 'festival']
+  tags?: string[];         // e.g., ['high-protein', 'breakfast'], 'ingredient' for raw things nobody eats as they are
 }
 
 export interface FoodDatabase {
@@ -278,6 +280,8 @@ export interface NutritionEstimate {
     carbs: number;
     fat: number;
   }>;
+  /** Named foods that are not in the list. They are not counted. */
+  notFound: { name: string; closest: string[] }[];
   assumptions: string[];
   warnings: string[];
 }

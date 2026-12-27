@@ -22,7 +22,7 @@ It works offline, with no account.
 | Today | Add food | Describe a meal |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/home.png" width="250" alt="Today screen: a thali showing 394 kcal left, with bowls for protein, carbs and fat" /> | <img src="docs/screenshots/add-food.png" width="250" alt="Add food screen with search, diet filters and a list of Indian dishes" /> | <img src="docs/screenshots/describe-meal.png" width="250" alt="An estimate of 503 kcal for 100 g paneer and 2 roti, with each food listed" /> |
-| The bowls fill as you eat | 117 dishes in household servings | Type a meal, check what was counted |
+| The bowls fill as you eat | 2,441 foods in household servings | Type a meal, check what was counted |
 
 | Diary | Workout plan | Progress |
 |:---:|:---:|:---:|
@@ -51,10 +51,10 @@ It is for people who eat mostly Indian food and want to see their calories and p
 ## Features
 
 **Log food the way you eat it**
-- 117 Indian dishes across 13 categories, with servings such as 1 roti, 1 katori or 1 plate
+- 2,441 foods across 15 categories, mostly Indian, with servings such as 1 roti, 1 katori or 1 plate
 - 14 ready-made plates and combos that log several dishes in one tap
-- Search, categories, veg, egg and non-veg filters, saved dishes and recent dishes
-- Describe a meal in plain words, with amounts like "100g paneer" or "half katori dal"
+- Search by common spellings and regional names, with categories, veg, egg and non-veg filters, saved dishes and recent dishes
+- Describe a meal in plain words, with amounts like "100g paneer" or "half katori dal". A dish that is not in the list is pointed out, not guessed
 - Copy the previous day's meals
 
 **See where the day stands**
@@ -86,7 +86,7 @@ It is for people who eat mostly Indian food and want to see their calories and p
 | Language | TypeScript 6 | |
 | Navigation | Expo Router | File-based screens in `src/app` |
 | State and storage | React context, AsyncStorage | Saves everything on the device |
-| Validation | Zod | Checks the food data when it loads |
+| Validation | Zod | Checks the food data during development |
 | Graphics | react-native-svg, React Native Animated | Thali, charts and motion |
 | Device features | expo-notifications, expo-haptics, expo-file-system, expo-sharing | Reminders, touch feedback and export |
 | Builds | Expo CLI, EAS Build | Local and cloud builds |
@@ -131,7 +131,7 @@ The visual rules are in [DESIGN.md](DESIGN.md).
 
 ## Download
 
-**[Download DesiFuel for Android (APK, 54 MB)](https://github.com/arsh225/desifuel/releases/download/v1.1.0/DesiFuel-1.1.0.apk)**
+**[Download DesiFuel for Android (APK, 54 MB)](https://github.com/arsh225/desifuel/releases/download/v1.2.0/DesiFuel-1.2.0.apk)**
 
 1. Open the link on your Android phone and download the file.
 2. Open the file. If Android asks, allow your browser to install apps.
@@ -158,7 +158,7 @@ Your data stays on the device. Uninstalling the app or clearing browser data rem
 
 ## Health and accuracy
 
-- Nutrition values are approximate. Real dishes vary with ingredients, oil, portion size and cooking.
+- Nutrition values are approximate. Most cooked dishes are worked out from a typical home recipe, and real ones vary with ingredients, oil, portion size and cooking.
 - Estimates from a description can misread a food or an amount. Check them before you log.
 - Calorie targets and calories burned come from general formulas and may not suit you.
 - Adapt workouts to your ability, and stop if something hurts.
@@ -167,7 +167,6 @@ DesiFuel is a habit tool, not medical or dietary advice. Talk to a doctor or die
 
 ### Known limitations
 
-- Some dishes have wrong weights for multi-piece servings. For example, "2 idlis" in the dish list logs 40 g instead of 80 g. **Describe it** counts these correctly.
 - Android may deliver reminders up to an hour late to save battery.
 - Tested on an Android 15 emulator and in Chrome. Not tested on iOS.
 
@@ -178,7 +177,6 @@ DesiFuel is a habit tool, not medical or dietary advice. Talk to a doctor or die
 **In progress:** nothing at the moment.
 
 **Ideas, not commitments:**
-- Correct the multi-piece serving weights
 - Test and support iOS properly
 - Import an export, so data can move between devices
 - More regional dishes
@@ -200,7 +198,7 @@ Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.
 - [Expo](https://expo.dev), [React Native](https://reactnative.dev) and the open-source packages in [package.json](package.json)
 - [Anek](https://fonts.google.com/specimen/Anek+Latin) typefaces by Ek Type, under the SIL Open Font License
 - [Ionicons](https://ionic.io/ionicons), through `@expo/vector-icons`
-- Dish entries name the reference they are based on: mostly the Indian Food Composition Tables (IFCT 2017), with a few from NIN and USDA. The values are approximations. These organisations do not endorse DesiFuel.
+- Food entries name the reference they are based on. Most use [USDA FoodData Central](https://fdc.nal.usda.gov), either directly or for the ingredients of a typical home recipe. Others are based on the Indian Food Composition Tables (IFCT 2017), NIN and the Norwegian Food Composition Table. The values are approximations. These organisations do not endorse DesiFuel.
 
 ## Support
 

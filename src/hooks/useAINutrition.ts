@@ -3,7 +3,6 @@
 import { useCallback, useState } from 'react';
 import { useFoodDatabase } from './useFoodDatabase';
 import { NutritionEstimate } from '@/types';
-import { useStore } from '@/store';
 
 export interface AIParseResult {
   estimate: NutritionEstimate | null;
@@ -18,7 +17,6 @@ export interface AIParseResult {
 
 export function useAINutrition(): AIParseResult {
   const { database } = useFoodDatabase();
-  const { profile } = useStore();
   const [estimate, setEstimate] = useState<NutritionEstimate | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,9 +36,8 @@ export function useAINutrition(): AIParseResult {
     
     try {
       const { estimateNutrition } = await import('@/lib/ai-nutrition');
-      const userDiet = profile?.diet === 'eggetarian' ? 'egg' : (profile?.diet ?? 'veg');
-      const result = await estimateNutrition(description, database, userDiet);
-      if (!result.ingredientBreakdown.length) throw new Error('No food found in that description');
+      const result = await estimateNutrition(description, database);
+      if (!result.ingredientBreakdown.length && !result.notFound.length) throw new Error('No food found in that description');
       setEstimate(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to parse description');
@@ -48,7 +45,7 @@ export function useAINutrition(): AIParseResult {
     } finally {
       setLoading(false);
     }
-  }, [database, profile]);
+  }, [database]);
 
   const clear = useCallback(() => {
     setEstimate(null);

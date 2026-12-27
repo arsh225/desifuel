@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAINutrition } from '@/hooks/useAINutrition';
+import { swapFood } from '@/lib/ai-nutrition';
 import { Press, Reveal } from '@/motion';
 import { colors, radius, space, type } from '@/theme';
 import { FoodItem, MEALS, mealForNow, MealType, NutritionEstimate } from '@/types';
@@ -119,10 +120,27 @@ function Assistant({
     setText('');
     clear();
   };
+  const swapIn = (name: string, dish: string) => {
+    const next = swapFood(text, name, dish);
+    setText(next);
+    parse(next);
+  };
 
   // A sheet is already white, so its content sits straight on it.
   const plate = onSheet ? { padding: 0, marginTop: space[6] } : { marginTop: space[5] };
   const rough = !!estimate && estimate.confidence <= 0.4;
+  const counted = !!estimate?.ingredientBreakdown.length;
+
+  const pill = (label: string, hint: string, onPress: () => void) => (
+    <Press
+      key={label}
+      onPress={onPress}
+      accessibilityLabel={hint}
+      style={[styles.pill, onSheet && { backgroundColor: colors.surfaceAlt }]}
+    >
+      <Text style={type.smallStrong}>{label}</Text>
+    </Press>
+  );
 
   return (
     <View>
@@ -146,20 +164,11 @@ function Assistant({
         style={styles.examples}
         contentContainerStyle={styles.examplesContent}
       >
-        {EXAMPLES.map((ex) => (
-          <Press
-            key={ex}
-            onPress={() => setText(ex)}
-            accessibilityLabel={`Use example: ${ex}`}
-            style={[styles.example, onSheet && { backgroundColor: colors.surfaceAlt }]}
-          >
-            <Text style={type.smallStrong}>{ex}</Text>
-          </Press>
-        ))}
+        {EXAMPLES.map((ex) => pill(ex, `Use example: ${ex}`, () => setText(ex)))}
       </ScrollView>
       <Button
         label="Estimate nutrition"
-        variant={estimate && onResult ? 'quiet' : 'primary'}
+        variant={counted && onResult ? 'quiet' : 'primary'}
         onPress={run}
         loading={loading}
         disabled={!text.trim()}
@@ -171,6 +180,23 @@ function Assistant({
         </View>
       ) : null}
 
+      {loading
+        ? null
+        : estimate?.notFound.map(({ name, closest }) => (
+            <View key={name} style={{ marginTop: space[4], gap: space[3] }}>
+              <Notice tone="info">
+                {`"${name}" is not in the dish list, so it is not counted. ${
+                  closest.length ? 'Use one of these instead, or list what is in it.' : 'Try another name, or list what is in it.'
+                }`}
+              </Notice>
+              {closest.length ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {closest.map((dish) => pill(dish, `Use ${dish} instead of ${name}`, () => swapIn(name, dish)))}
+                </View>
+              ) : null}
+            </View>
+          ))}
+
       {loading ? (
         <Card style={plate}>
           <View accessible accessibilityLabel="Estimating nutrition" style={{ gap: 12 }}>
@@ -180,7 +206,7 @@ function Assistant({
             <Skeleton height={48} />
           </View>
         </Card>
-      ) : estimate ? (
+      ) : estimate && counted ? (
         <Reveal>
           <Card style={plate}>
             <Text>
@@ -190,39 +216,32 @@ function Assistant({
             <MacroLine protein={estimate.protein} carbs={estimate.carbs} fat={estimate.fat} style={{ marginTop: 6 }} />
             <Text style={[type.caption, { marginTop: 6 }]}>{Math.round(estimate.confidence * 100)}% confident</Text>
 
-            {rough || estimate.warnings.length ? (
+            {rough ? (
               <View style={{ marginTop: space[4] }}>
-                <Notice tone="info">
-                  {[
-                    ...(rough ? ['This is a rough guess. Check what we counted below before you add it.'] : []),
-                    ...estimate.warnings,
-                  ].join('\n')}
-                </Notice>
+                <Notice tone="info">This is a rough guess. Check what we counted below before you add it.</Notice>
               </View>
             ) : null}
 
-            {estimate.ingredientBreakdown.length ? (
-              <View style={{ marginTop: space[5] }}>
-                <Text style={type.subheading} accessibilityRole="header">
-                  What we counted
-                </Text>
-                {estimate.ingredientBreakdown.map((item, i) => (
-                  <View key={i}>
-                    {i ? <Divider /> : null}
-                    <Row
-                      title={item.ingredient}
-                      subtitle={`Protein ${item.protein} g, carbs ${item.carbs} g, fat ${item.fat} g`}
-                      trailing={
-                        <Text style={type.numberSm}>
-                          {Math.round(item.kcal)}
-                          <Text style={type.caption}> kcal</Text>
-                        </Text>
-                      }
-                    />
-                  </View>
-                ))}
-              </View>
-            ) : null}
+            <View style={{ marginTop: space[5] }}>
+              <Text style={type.subheading} accessibilityRole="header">
+                What we counted
+              </Text>
+              {estimate.ingredientBreakdown.map((item, i) => (
+                <View key={i}>
+                  {i ? <Divider /> : null}
+                  <Row
+                    title={item.ingredient}
+                    subtitle={`Protein ${item.protein} g, carbs ${item.carbs} g, fat ${item.fat} g`}
+                    trailing={
+                      <Text style={type.numberSm}>
+                        {Math.round(item.kcal)}
+                        <Text style={type.caption}> kcal</Text>
+                      </Text>
+                    }
+                  />
+                </View>
+              ))}
+            </View>
 
             {estimate.assumptions.length ? (
               <View style={{ marginTop: space[4], gap: 6 }}>
@@ -254,7 +273,7 @@ const styles = StyleSheet.create({
   // Bleeds through the 20px page and sheet gutters
   examples: { marginHorizontal: -space[5], marginVertical: space[4], flexGrow: 0 },
   examplesContent: { gap: 8, paddingHorizontal: space[5] },
-  example: {
+  pill: {
     height: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,

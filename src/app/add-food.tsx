@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { ReactNode, useMemo, useState } from 'react';
+import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 import { FlatList, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AINutritionInput, estimateToFood } from '@/components/AINutritionInput';
@@ -24,6 +24,7 @@ import {
 import { COMBOS, comboDiet, comboItems, comboStats } from '@/data/combos';
 import { prettyDate, round1 } from '@/format';
 import { useFoodDatabase } from '@/hooks/useFoodDatabase';
+import { searchFoods } from '@/lib/ai-nutrition';
 import { Press } from '@/motion';
 import { dateKey, useStore } from '@/store';
 import { colors, fonts, radius, space, type } from '@/theme';
@@ -86,17 +87,23 @@ export default function AddFoodScreen() {
   const [variantIndex, setVariantIndex] = useState(0);
   const [qty, setQty] = useState(1);
 
+  // Reading all the names takes a slow phone a moment. Doing it as the screen opens keeps the first letter typed quick
+  useEffect(() => {
+    if (!database) return;
+    const timer = setTimeout(() => searchFoods(database.items, ''), 300);
+    return () => clearTimeout(timer);
+  }, [database]);
+
   const favorites = useMemo(() => new Set(profile?.favorites ?? []), [profile?.favorites]);
   const q = query.trim().toLowerCase();
 
   const foods = useMemo(
     () =>
-      (database?.items ?? []).filter(
+      (q && database ? searchFoods(database.items, q) : (database?.items ?? [])).filter(
         (f) =>
           (!favOnly || favorites.has(f.id)) &&
           (category === 'All' || f.category === category) &&
-          matchesDiet(f.diet, diet) &&
-          (!q || `${f.name} ${f.category}`.toLowerCase().includes(q))
+          matchesDiet(f.diet, diet)
       ),
     [database, q, diet, category, favOnly, favorites]
   );

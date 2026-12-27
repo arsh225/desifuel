@@ -17,6 +17,7 @@ const ServingVariantSchema = z.object({
 const FoodItemSchema = z.object({
   id: z.string(),
   name: z.string(),
+  aliases: z.array(z.string()).optional(),
   category: z.string(),
   diet: z.enum(['veg', 'egg', 'nonveg', 'vegan']),
   kcal: z.number().nonnegative(),
@@ -58,8 +59,8 @@ export async function loadFoodDatabase(): Promise<FoodDatabase> {
 
   loadPromise = (async () => {
     try {
-      // Validate the imported JSON data with Zod
-      const parsed = FoodDatabaseSchema.parse(foodData);
+      // The list is part of the app, so it is checked in development and by `npm test`, not on every start of a phone
+      const parsed = __DEV__ ? FoodDatabaseSchema.parse(foodData) : (foodData as FoodItem[]);
 
       // Build indices
       const byId = new Map<string, FoodItem>();

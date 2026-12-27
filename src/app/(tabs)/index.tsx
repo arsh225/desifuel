@@ -59,7 +59,7 @@ export default function HomeScreen() {
             ? diet === 'veg' || diet === 'vegan'
             : diet === 'veg';
     return database.items
-      .filter((f) => f.category !== 'Sweets' && f.category !== 'Drinks')
+      .filter((f) => f.tags?.includes('high-protein'))
       .filter((f) => dietOk(f.diet))
       .filter((f) => Math.round((f.kcal * f.servingGrams) / 100) <= remaining)
       .map((f) => ({ food: f, density: f.protein / Math.max(f.kcal, 1) }))
